@@ -4,6 +4,15 @@ iface={{ thunderbolt_link.interface }}
 addr={{ thunderbolt_link.address }}
 peer={{ thunderbolt_link.peer }}
 
+# After the cable moves to another port, the old port keeps the address, and
+# its route to the /30 wins over the new one. Take it off every other port.
+for other in $(/sbin/ifconfig -l); do
+  [ "$other" = "$iface" ] && continue
+  if /sbin/ifconfig "$other" 2>/dev/null | grep -q "inet $addr "; then
+    /sbin/ifconfig "$other" inet "$addr" -alias
+  fi
+done
+
 if /sbin/ifconfig bridge0 2>/dev/null | grep -q "member: $iface "; then
   /sbin/ifconfig bridge0 deletem "$iface"
 fi
