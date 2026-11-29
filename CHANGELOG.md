@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project follows [semantic versioning](https://semver.org/).
 
+## [6.5.3] - 2026-11-29
+
+### Fixed
+
+- `thunderbolt_link` couldn't follow the cable to another port. After `interface` changed, the old port kept the link's address, and macOS kept routing the /30 through it, so the peer was unreachable over the new port. The script now removes the address from every interface other than `interface`.
+
 ## [6.5.2] - 2026-11-25
 
 ### Fixed
