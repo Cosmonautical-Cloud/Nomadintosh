@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project follows [semantic versioning](https://semver.org/).
 
+## [6.6.0] - 2026-12-21
+
+### Added
+
+- `apple_wwdr_certificate` role, run for hosts in the `github_runners` magic group. It installs Apple's WWDR G3 intermediate certificate in the System keychain. Without it, signing an iOS build on a runner failed with `errSecInternalComponent`: fastlane only installs the certificate in CI's temporary keychain, under the runner's own `HOME`.
+
 ## [6.5.3] - 2026-11-29
 
 ### Fixed

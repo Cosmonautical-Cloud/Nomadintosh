@@ -210,6 +210,17 @@
         - android_sdk
 
     # Magic group: membership alone turns this on - see README.md#magic-groups.
+    - name: Install Apple's WWDR intermediate certificate
+      ansible.builtin.include_role:
+        name: apple_wwdr_certificate
+        apply:
+          tags:
+            - apple_wwdr_certificate
+      when: "'github_runners' in group_names"
+      tags:
+        - apple_wwdr_certificate
+
+    # Magic group: membership alone turns this on - see README.md#magic-groups.
     # After homebrew_packages, since the App Store install needs mas from
     # Homebrew.
     - name: Include Xcode role
