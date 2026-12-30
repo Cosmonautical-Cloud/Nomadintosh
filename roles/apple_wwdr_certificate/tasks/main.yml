@@ -1,0 +1,53 @@
+---
+# find-certificate exits non-zero when nothing matches, which only means the
+# certificate isn't there yet.
+- name: List the keychain's Apple WWDR certificates
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/security
+      - find-certificate
+      - -a
+      - -Z
+      - -c
+      - Apple Worldwide Developer Relations
+      - "{{ apple_wwdr_certificate_keychain }}"
+  register: apple_wwdr_certificate_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Install the Apple WWDR certificate
+  when: apple_wwdr_certificate_sha256 | upper not in apple_wwdr_certificate_installed.stdout
+  become: true
+  block:
+    - name: Create a staging directory
+      ansible.builtin.tempfile:
+        state: directory
+        prefix: apple_wwdr_certificate.
+      register: apple_wwdr_certificate_staging
+
+    # tempfile makes nothing in check mode, so the rest is skipped there.
+    - name: Copy the certificate to the host
+      when: apple_wwdr_certificate_staging.path is defined
+      ansible.builtin.copy:
+        src: "{{ apple_wwdr_certificate_file }}"
+        dest: "{{ apple_wwdr_certificate_staging.path }}/{{ apple_wwdr_certificate_file }}"
+        mode: '0644'
+
+    # Adds the certificate without changing any trust settings.
+    - name: Add the certificate to the keychain
+      when: apple_wwdr_certificate_staging.path is defined
+      ansible.builtin.command:
+        argv:
+          - /usr/bin/security
+          - add-certificates
+          - -k
+          - "{{ apple_wwdr_certificate_keychain }}"
+          - "{{ apple_wwdr_certificate_staging.path }}/{{ apple_wwdr_certificate_file }}"
+      changed_when: true
+  always:
+    - name: Remove the staging directory
+      when: apple_wwdr_certificate_staging.path is defined
+      ansible.builtin.file:
+        path: "{{ apple_wwdr_certificate_staging.path }}"
+        state: absent
